@@ -1,0 +1,11 @@
+# Local runtime data
+/.local/
+
+# IDE
+/.idea/
+/.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

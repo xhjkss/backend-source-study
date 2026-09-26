@@ -1,0 +1,6 @@
+[submodule "sources/elasticsearch"]
+	path = sources/elasticsearch
+	url = https://github.com/xhjkss/elasticsearch-source-study.git
+[submodule "sources/lucene"]
+	path = sources/lucene
+	url = https://github.com/xhjkss/lucene-source-study.git
