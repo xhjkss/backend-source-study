@@ -8,6 +8,7 @@
 |---|---|---|
 | Lucene | 9.12.2 | [sources/lucene](sources/lucene/) |
 | Elasticsearch | v8.19.15 | [sources/elasticsearch](sources/elasticsearch/) |
+| gRPC-Java | v1.85.1 | [sources/grpc-java](sources/grpc-java/) |
 
 ## 目录与阅读
 

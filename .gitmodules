@@ -4,3 +4,6 @@
 [submodule "sources/lucene"]
 	path = sources/lucene
 	url = https://github.com/xhjkss/lucene-source-study.git
+[submodule "sources/grpc-java"]
+	path = sources/grpc-java
+	url = https://github.com/grpc/grpc-java.git
