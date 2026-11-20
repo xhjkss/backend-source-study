@@ -5,7 +5,26 @@
 /.idea/
 /.vscode/
 *.iml
+*.ipr
+*.iws
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Learning build output
+**/.gradle/
+**/build/
+**/out/
+*.class
+/study-code/**/bin/
+/study-code/**/.idea/
+
+# Learning project uses locally installed Gradle; upstream wrappers are unchanged.
+/study-code/gradlew
+/study-code/gradlew.bat
+/study-code/gradle/wrapper/
+
+# Example disk storage (working directory may be repository or module root)
+/data/
+/study-code/**/data/

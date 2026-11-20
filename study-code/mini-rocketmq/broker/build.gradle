@@ -1,0 +1,21 @@
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    api project(':mini-rocketmq:common')
+    implementation 'io.grpc:grpc-netty:1.85.1'
+    implementation 'com.google.code.gson:gson:2.12.1'
+    implementation 'org.slf4j:slf4j-api:2.0.19'
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    // 服务端源码导航声明；不进入本例运行时。
+    compileOnly('org.apache.rocketmq:rocketmq-proxy:5.5.1') { transitive = false }
+    // 官方方法签名使用 apache.rocketmq.v2 类型，仅供 Javadoc 精确链接，不替换本例协议。
+    compileOnly('org.apache.rocketmq:rocketmq-proto:2.2.0') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-common:5.5.1') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-broker:5.5.1') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-store:5.5.1') { transitive = false }
+}

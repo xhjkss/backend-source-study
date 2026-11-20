@@ -1,0 +1,8 @@
+subprojects {
+    group = 'com.xhj'
+    version = '1.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}

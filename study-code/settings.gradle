@@ -1,0 +1,2 @@
+rootProject.name = 'study-code'
+include 'mini-rocketmq:common', 'mini-rocketmq:client', 'mini-rocketmq:broker', 'mini-rocketmq:example'

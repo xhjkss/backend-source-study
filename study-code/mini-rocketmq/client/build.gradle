@@ -1,0 +1,17 @@
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    api project(':mini-rocketmq:common')
+    implementation 'io.grpc:grpc-netty:1.85.1'
+    implementation 'org.slf4j:slf4j-api:2.0.19'
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    // 仅源码导航，不把官方 SDK 加入本例运行时。
+    compileOnly('org.apache.rocketmq:rocketmq-client-java-noshade:5.2.2') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-client-apis:5.2.2') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-proto:2.2.0') { transitive = false }
+}

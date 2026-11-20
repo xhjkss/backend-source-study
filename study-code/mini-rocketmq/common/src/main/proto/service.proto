@@ -1,0 +1,209 @@
+// ==================== 协议声明与 Java 生成配置 ====================
+syntax = "proto3";
+package study.mq;
+option java_package = "com.xhj.mq.protocol";
+option java_multiple_files = true;
+option java_outer_classname = "MQService";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// 借鉴 RocketMQ 的核心操作；字段只表达本例已实现的功能，使用自有连续编号。
+// 仅保留发送、领取、确认、不可见时间、死信转移与客户端管理的学习链路；不是线上兼容协议。
+
+// ==================== RPC 接口 ====================
+
+service MessagingService {
+  rpc SendMessage (SendMessageRequest) returns (SendMessageResponse);
+  rpc ReceiveMessage (ReceiveMessageRequest) returns (ReceiveMessageResponse);
+  rpc AckMessage (AckMessageRequest) returns (AckMessageResponse);
+  rpc ChangeInvisibleDuration (ChangeInvisibleDurationRequest) returns (ChangeInvisibleDurationResponse);
+  rpc ForwardMessageToDeadLetterQueue (ForwardMessageToDeadLetterQueueRequest) returns (ForwardMessageToDeadLetterQueueResponse);
+  rpc Heartbeat (HeartbeatRequest) returns (HeartbeatResponse);
+  rpc NotifyClientTermination (NotifyClientTerminationRequest) returns (NotifyClientTerminationResponse);
+  rpc GetConfig (GetConfigRequest) returns (GetConfigResponse);
+}
+
+// ==================== 发送消息：请求与响应 ====================
+
+message SendMessageRequest {
+  // 生产者每次向 Broker 发送一条消息。
+  Message message = 1;
+}
+
+message SendMessageResponse {
+  Status status = 1;
+  SendReceipt receipt = 2;
+}
+
+// ==================== 领取消息：请求与响应 ====================
+
+message ReceiveMessageRequest {
+  // 消费者声明本次领取属于哪组进度；不是 Message.message_group。
+  string consumer_group = 1;
+  MessageQueue message_queue = 2;
+  int32 batch_size = 3;
+  int64 max_bytes = 4;
+}
+
+message ReceiveMessageResponse {
+  Status status = 1;
+  // 一次 RPC 返回一个批次；不是服务端流式的多次响应。
+  repeated MessageView messages = 2;
+}
+
+// ==================== 消费确认：请求与响应 ====================
+
+message AckMessageRequest {
+  string consumer_group = 1;
+  // 消费者 SDK 向 Broker 确认本次领取；不是消息编号。
+  string receipt_handle = 2;
+}
+
+message AckMessageResponse {
+  Status status = 1;
+}
+
+// ==================== 调整不可见时长：请求与响应 ====================
+
+message ChangeInvisibleDurationRequest {
+  string consumer_group = 1;
+  // 消费者当前持有的领取令牌；确认或申请续期时交给 Broker 校验，不是消息编号。
+  string receipt_handle = 2;
+  // 从 Broker 处理本次调整请求起计算的时长；0 表示允许立即重新领取，不传单调时钟绝对值。
+  google.protobuf.Duration invisible_duration = 3;
+}
+
+message ChangeInvisibleDurationResponse {
+  Status status = 1;
+  // Broker 返回替代令牌，旧令牌失效；自动续期更新本地登记，普通失败延期结束后解除登记。
+  string receipt_handle = 2;
+}
+
+// ==================== 死信转移：请求与响应 ====================
+
+message ForwardMessageToDeadLetterQueueRequest {
+  string consumer_group = 1;
+  // 消费者当前持有的领取令牌；确认或申请续期时交给 Broker 校验，不是消息编号。
+  string receipt_handle = 2;
+  // SDK 最终处理次数；FIFO 本地重试期间不逐次向 Broker 登记。
+  int32 delivery_attempt = 3;
+  // 诊断文本，不传 Java Throwable，也不在接收端伪造异常对象。
+  string failure = 4;
+}
+
+message ForwardMessageToDeadLetterQueueResponse {
+  Status status = 1;
+}
+
+// ==================== 消费者管理与配置查询：请求与响应 ====================
+
+message HeartbeatRequest {
+  string consumer_group = 1;
+  string client_id = 2;
+  // 客户端选择的 Topic；Broker 校验组已订阅它，不通过心跳自动新增订阅。
+  string topic = 3;
+}
+
+message HeartbeatResponse {
+  Status status = 1;
+}
+
+message NotifyClientTerminationRequest {
+  string client_id = 1;
+}
+
+message NotifyClientTerminationResponse {
+  Status status = 1;
+}
+
+message GetConfigRequest {
+  // 查询哪个 Topic；一个 Broker 可以同时承载不同消息类型的多个 Topic。
+  string topic = 1;
+}
+
+// 指定 Topic 在当前 Broker 上的配置，不代表整个 Broker 只有一种消息类型。
+message GetConfigResponse {
+  Status status = 1;
+  string topic = 2;
+  // 仅列出订阅当前 Topic 的组；空列表不妨碍生产者发送消息。
+  repeated string consumer_groups = 3;
+  MessageType message_type = 4;
+  int32 queue_count = 5;
+  int32 max_message_bytes = 6;
+  // 尝试上限，包含首次；Broker 按领取次数比较，FIFO SDK 按本地视图比较。
+  int32 max_attempts = 7;
+  // 领取后的不可见时长；不传不同 JVM 的单调时钟绝对值。
+  google.protobuf.Duration invisible_duration = 8;
+  google.protobuf.Duration retry_delay = 9;
+  string broker_name = 10;
+}
+
+// ==================== 公共消息与队列定义 ====================
+
+// 生产者提交的内容；Broker 生成的编号、位置、领取凭据不属于发送参数。
+message Message {
+  string topic = 1;
+  bytes body = 2;
+  // 生产者显式填写的 FIFO 顺序键：同一 Topic 内需要顺序处理的消息使用同一值。
+  // 该值随发送、磁盘记录和领取响应保留；一个 consumer_group 可以处理多个 message_group。
+  // optional 生成 hasMessageGroup/getMessageGroup；未填写与显式空串不同，是否符合 Topic 类型由 Broker 校验。
+  optional string message_group = 3;
+  // 生产者指定消费者最早可以领取消息的绝对时间；不是失败重试间隔。
+  google.protobuf.Timestamp delivery_timestamp = 4;
+}
+
+// Broker 返回给消费者的领取结果。同一条消息再次被领取时，凭据和次数会变化。
+message MessageView {
+  // 含生产者原有 message_group；外层的编号、位置和凭据属于本次领取。
+  Message message = 1;
+  string message_id = 2;
+  string broker_name = 3;
+  int32 queue_id = 4;
+  // 队列内的记录序号；0 是合法位置，缺失不是第 0 条记录。
+  optional int64 queue_offset = 5;
+  string receipt_handle = 6;
+  // 本次领取的起始次数；FIFO SDK 之后只在本地递增，不逐次写回。
+  int32 delivery_attempt = 7;
+}
+
+// 队列身份：Broker 名称 + Topic 名称 + queue_id；不同 Topic 的 Queue 0 也不是同一队列。
+message MessageQueue {
+  string topic = 1;
+  int32 queue_id = 2;
+  string broker_name = 3;
+}
+
+message SendReceipt {
+  // MQ 消息编号，本例由 Broker 生成；不是 RPC stream ID。
+  string message_id = 1;
+  MessageQueue message_queue = 2;
+  // 消息在队列中的记录序号，从 0 开始。
+  int64 offset = 3;
+}
+
+// ==================== 公共枚举 ====================
+
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  NORMAL = 1;
+  FIFO = 2;
+  DELAY = 3;
+}
+
+// ==================== 响应状态：业务结果不是 gRPC transport 状态 ====================
+
+// 只保留实际使用的 RocketMQ 状态名称；本学习协议采用自己的连续编号，不兼容线上编号。
+enum Code {
+  CODE_UNSPECIFIED = 0;
+  OK = 1;
+  BAD_REQUEST = 2;
+  TOPIC_NOT_FOUND = 3;
+  INVALID_RECEIPT_HANDLE = 4;
+  INTERNAL_SERVER_ERROR = 5;
+  PROXY_TIMEOUT = 6;
+}
+
+message Status {
+  Code code = 1;
+  string message = 2;
+}

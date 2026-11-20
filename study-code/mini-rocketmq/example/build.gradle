@@ -1,0 +1,29 @@
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    implementation project(':mini-rocketmq:client')
+    implementation project(':mini-rocketmq:broker')
+    implementation 'org.slf4j:slf4j-api:2.0.19'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.6.7'
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    // 主程序 Javadoc 对照官方 SDK 示例，不进入运行时。
+    compileOnly('org.apache.rocketmq:rocketmq-client-java-noshade:5.2.2') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-client-apis:5.2.2') { transitive = false }
+    compileOnly('org.apache.rocketmq:rocketmq-proto:2.2.0') { transitive = false }
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.google.code.gson:gson:2.12.1'
+    testImplementation 'io.grpc:grpc-netty:1.85.1'
+    // 集成测试 Javadoc 同时对照两端源码，不改变 SDK 的生产依赖。
+    testCompileOnly('org.apache.rocketmq:rocketmq-client-java-noshade:5.2.2') { transitive = false }
+    testCompileOnly('org.apache.rocketmq:rocketmq-client-apis:5.2.2') { transitive = false }
+    testCompileOnly('org.apache.rocketmq:rocketmq-proto:2.2.0') { transitive = false }
+    testCompileOnly('org.apache.rocketmq:rocketmq-proxy:5.5.1') { transitive = false }
+    testCompileOnly('org.apache.rocketmq:rocketmq-common:5.5.1') { transitive = false }
+    testCompileOnly('org.apache.rocketmq:rocketmq-broker:5.5.1') { transitive = false }
+    testCompileOnly('org.apache.rocketmq:rocketmq-store:5.5.1') { transitive = false }
+}

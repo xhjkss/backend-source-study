@@ -1,0 +1,24 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'com.google.protobuf' version '0.9.5'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    api 'io.grpc:grpc-protobuf:1.85.1'
+    api 'io.grpc:grpc-stub:1.85.1'
+    api 'com.google.guava:guava:33.3.1-jre'
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+}
+
+// 共用一份协议，只在 common 生成；生成源码不提交 Git。
+protobuf {
+    protoc { artifact = 'com.google.protobuf:protoc:3.25.9' }
+    plugins { grpc { artifact = 'io.grpc:protoc-gen-grpc-java:1.85.1' } }
+    generateProtoTasks { all()*.plugins { grpc {} } }
+}

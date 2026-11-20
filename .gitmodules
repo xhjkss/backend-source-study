@@ -7,3 +7,11 @@
 [submodule "sources/grpc-java"]
 	path = sources/grpc-java
 	url = https://github.com/grpc/grpc-java.git
+
+[submodule "sources/rocketmq"]
+	path = sources/rocketmq
+	url = https://github.com/apache/rocketmq.git
+
+[submodule "sources/rocketmq-clients"]
+	path = sources/rocketmq-clients
+	url = https://github.com/apache/rocketmq-clients.git
