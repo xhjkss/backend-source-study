@@ -7,10 +7,23 @@
 | 学习模块 | 实现进展 | 主要学习内容 |
 |---|---|---|
 | [mini-rocketmq](mini-rocketmq/README.md) | 核心消息链路与学习文档已整理 | 生产者、Broker、消费者的协作；消息存储、消费确认、顺序、延迟、重试与死信 |
+| [mini-canal](mini-canal/README.md) | 模拟采集与 MQ 同步链路已打通 | 数据变化采集、事件解析、事件缓冲、批次确认与目标同步 |
+
+## 模块之间的衔接
+
+`mini-rocketmq` 提供消息传递与消费能力，`mini-canal` 复用它传递数据库变化事件：
+
+```text
+H2 业务变更（Trigger 记录模拟日志）
+    → mini-canal 采集与解析
+    → mini-rocketmq 传递事件
+    → 接收程序更新目标数据
+```
 
 ## 代码组织
 
 - **mini-rocketmq**：按公共协议、客户端 SDK、Broker 和使用示例组织代码，对照 RocketMQ 服务端与 Java SDK 的核心职责。
+- **mini-canal**：按采集解析、缓冲存储、批次元数据、实例与服务、MQ 连接器和目标适配器组织代码；H2 模拟输入及链路示例放在 example 中。
 
 各模块的学习文档放在自身的 `study-docs/` 目录，模块 README 提供阅读顺序和源码入口。
 

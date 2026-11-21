@@ -7,6 +7,18 @@
 | 学习模块 | 实现进展 | 主要学习内容 | 文档入口 |
 |---|---|---|---|
 | [mini-rocketmq](study-code/mini-rocketmq/) | 核心消息链路已实现 | 生产者、Broker、消费者的协作；消息存储、消费确认、顺序、延迟、重试与死信 | [MQ 学习文档](study-code/mini-rocketmq/README.md) |
+| [mini-canal](study-code/mini-canal/) | 模拟采集与 MQ 同步链路已打通 | 数据变化采集、事件解析、缓冲与批次确认，以及接收方如何更新目标数据 | [Canal 学习文档](study-code/mini-canal/README.md) |
+
+## 模块之间的衔接
+
+`mini-rocketmq` 学习消息如何在生产者、Broker 和消费者之间传递；`mini-canal` 复用它传递数据库变化事件，将两个学习模块串成完整链路：
+
+```text
+H2 业务变更（Trigger 记录模拟日志）
+    → mini-canal 采集与解析
+    → mini-rocketmq 传递事件
+    → 接收程序更新目标数据
+```
 
 ## 源码与学习代码
 
@@ -22,6 +34,7 @@
 | gRPC-Java | v1.85.1 | [sources/grpc-java](sources/grpc-java/) |
 | RocketMQ | 5.5.1 | [sources/rocketmq](sources/rocketmq/) |
 | RocketMQ Java SDK | 5.2.2 | [sources/rocketmq-clients](sources/rocketmq-clients/) |
+| Canal | canal-1.1.8 | [sources/canal](sources/canal/) |
 
 ## 打开项目
 

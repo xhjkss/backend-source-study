@@ -1,0 +1,17 @@
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    // 读取固定版原源码中的Javadoc类型，不作为本模块Java源码编译，也不进入运行时。
+    compileOnly files('../../../sources/canal/client-adapter/common/src/main/java')
+    compileOnly('com.alibaba.otter:connector.core:1.1.8') { transitive = false }
+    implementation 'com.google.code.gson:gson:2.12.1'
+    // 只复用协议值对象；禁止把上游 common 的 Netty/Spring/ZooKeeper 依赖带入运行时。
+    api('com.alibaba.otter:canal.protocol:1.1.8') { transitive = false }
+    api 'com.google.protobuf:protobuf-java:3.25.9'
+    implementation('com.alibaba.otter:canal.common:1.1.8') { transitive = false }
+    implementation 'commons-lang:commons-lang:2.6'
+}

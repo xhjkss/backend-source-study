@@ -1,0 +1,14 @@
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    implementation 'org.slf4j:slf4j-api:2.0.19'
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    api project(':mini-canal:common')
+    api project(':mini-canal:sink')
+    compileOnly('com.alibaba.otter:canal.parse:1.1.8') { transitive = false }
+}

@@ -15,3 +15,7 @@
 [submodule "sources/rocketmq-clients"]
 	path = sources/rocketmq-clients
 	url = https://github.com/apache/rocketmq-clients.git
+
+[submodule "sources/canal"]
+	path = sources/canal
+	url = https://github.com/alibaba/canal.git

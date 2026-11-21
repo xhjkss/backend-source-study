@@ -1,0 +1,4 @@
+// 同名 common/example 模块需要独立的依赖坐标，保留目录名而不让 Gradle 把两个框架的模块替换。
+subprojects {
+    group = 'com.xhj.canal'
+}

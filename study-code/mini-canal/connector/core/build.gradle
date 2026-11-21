@@ -1,0 +1,14 @@
+plugins { id 'java-library' }
+
+group = 'com.xhj.canal.connector'
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    api project(':mini-canal:common')
+    compileOnly('com.alibaba.otter:canal.common:1.1.8') { transitive = false }
+    compileOnly('com.alibaba.otter:canal.protocol:1.1.8') { transitive = false }
+    compileOnly('com.alibaba.otter:connector.core:1.1.8') { transitive = false }
+}
