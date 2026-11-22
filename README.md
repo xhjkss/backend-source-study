@@ -8,16 +8,19 @@
 |---|---|---|---|
 | [mini-rocketmq](study-code/mini-rocketmq/) | 核心消息链路已实现 | 生产者、Broker、消费者的协作；消息存储、消费确认、顺序、延迟、重试与死信 | [MQ 学习文档](study-code/mini-rocketmq/README.md) |
 | [mini-canal](study-code/mini-canal/) | 模拟采集与 MQ 同步链路已打通 | 数据变化采集、事件解析、缓冲与批次确认，以及接收方如何更新目标数据 | [Canal 学习文档](study-code/mini-canal/README.md) |
+| [data-sync](study-code/data-sync/README.md) | 文章与商城同步应用已实现 | 单表文章与五表商城业务，经 Canal/MQ 更新 Lucene 索引 | [数据同步案例](study-code/data-sync/README.md) |
 
 ## 模块之间的衔接
 
-`mini-rocketmq` 学习消息如何在生产者、Broker 和消费者之间传递；`mini-canal` 复用它传递数据库变化事件，将两个学习模块串成完整链路：
+`mini-rocketmq` 学习消息如何在生产者、Broker 和消费者之间传递；`mini-canal` 复用它传递数据库变化事件，文章与商城同步应用接收这些变化，最终写入真实 Lucene，形成完整链路：
 
 ```text
 H2 业务变更（Trigger 记录模拟日志）
     → mini-canal 采集与解析
     → mini-rocketmq 传递事件
-    → 接收程序更新目标数据
+    → ArticleAdapter / ProductAdapter 按 Dml 更新目标
+    → Lucene 保存或删除文档、提交索引
+    → 查询同步后的文章或商品
 ```
 
 ## 源码与学习代码

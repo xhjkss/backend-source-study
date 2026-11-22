@@ -3,3 +3,4 @@ include 'mini-rocketmq:common', 'mini-rocketmq:client', 'mini-rocketmq:broker', 
 include 'mini-canal:common', 'mini-canal:store', 'mini-canal:server', 'mini-canal:client-adapter', 'mini-canal:example'
 include 'mini-canal:connector:core', 'mini-canal:connector:rocketmq-connector'
 include 'mini-canal:parse', 'mini-canal:sink', 'mini-canal:meta', 'mini-canal:instance:core', 'mini-canal:deployer'
+include 'data-sync:application', 'data-sync:sync'

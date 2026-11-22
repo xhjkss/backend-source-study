@@ -1,0 +1,21 @@
+plugins { id 'java-library' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+dependencies {
+    api project(':mini-canal:client-adapter')
+    api 'org.apache.lucene:lucene-core:9.12.2'
+    implementation 'org.slf4j:slf4j-api:2.0.19'
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    annotationProcessor 'org.projectlombok:lombok:1.18.36'
+    testImplementation project(':data-sync:application')
+    testImplementation project(':mini-canal:example')
+    testImplementation project(':mini-canal:deployer')
+    testImplementation project(':mini-canal:connector:rocketmq-connector')
+    testImplementation project(':mini-rocketmq:broker')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.awaitility:awaitility:4.2.2'
+    testRuntimeOnly 'ch.qos.logback:logback-classic:1.6.7'
+}
