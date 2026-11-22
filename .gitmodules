@@ -6,16 +6,16 @@
 	url = https://github.com/xhjkss/lucene-source-study.git
 [submodule "sources/grpc-java"]
 	path = sources/grpc-java
-	url = https://github.com/grpc/grpc-java.git
+	url = https://github.com/xhjkss/grpc-java-source-study.git
 
 [submodule "sources/rocketmq"]
 	path = sources/rocketmq
-	url = https://github.com/apache/rocketmq.git
+	url = https://github.com/xhjkss/rocketmq-source-study.git
 
 [submodule "sources/rocketmq-clients"]
 	path = sources/rocketmq-clients
-	url = https://github.com/apache/rocketmq-clients.git
+	url = https://github.com/xhjkss/rocketmq-clients-source-study.git
 
 [submodule "sources/canal"]
 	path = sources/canal
-	url = https://github.com/alibaba/canal.git
+	url = https://github.com/xhjkss/canal-source-study.git
